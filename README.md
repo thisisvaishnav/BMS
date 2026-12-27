@@ -84,4 +84,18 @@ pnpm build
 pnpm format
 ```
 
-> Note: `pnpm build` requires `DATABASE_URL` to be set because the web app queries Prisma during build-time rendering.
+> Note: `pnpm build` does not require `DATABASE_URL`; the home page queries Prisma on each request. Set `DATABASE_URL` before starting the web app and HTTP server.
+
+## Password handling
+
+New signups store a salted scrypt hash. API responses and the web page never
+include the stored password field. There is no password-based sign-in endpoint
+yet.
+
+For an existing database, review legacy accounts before deploying: any previous
+plaintext passwords must be treated as exposed and reset (and changed wherever
+they were reused). This change does not automatically modify existing password
+records or invalidate existing accounts.
+
+Run the HTTP regression test with `pnpm --filter @repo/http-server test`. It
+uses a test-only in-memory user store and does not require a database connection.
