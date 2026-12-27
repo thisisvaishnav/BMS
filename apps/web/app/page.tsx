@@ -1,15 +1,15 @@
 import { client } from "@repo/prisma/client";
 
+// Do not materialize user records in static build artifacts.
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
-  
-  const users = await client.user.findFirst();
+  const user = await client.user.findFirst({ select: { username: true } });
 
   return (
     <div className="flex flex-col items-center justify-center h-screen">
       name:
-      <div> {users?.username} </div>
-      password:
-      <div> {users?.password} </div>
+      <div>{user?.username}</div>
     </div>
-  )
+  );
 }
